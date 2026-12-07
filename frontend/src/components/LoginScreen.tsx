@@ -6,15 +6,10 @@ interface LoginScreenProps {
   onLogin: (credentials: LoginRequest) => Promise<LoginResponse>;
 }
 
-const demoAccounts = [
-  { username: 'operario1', role: 'Operario', marker: 'OP' },
-  { username: 'jefe1', role: 'Jefatura', marker: 'JF' },
-  { username: 'admin1', role: 'Administrador', marker: 'AD' },
-];
-
 export function LoginScreen({ onLogin }: LoginScreenProps) {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
+  const [passwordVisible, setPasswordVisible] = useState(false);
   const [error, setError] = useState('');
   const [attempts, setAttempts] = useState(0);
   const [locked, setLocked] = useState(false);
@@ -65,27 +60,26 @@ export function LoginScreen({ onLogin }: LoginScreenProps) {
           <p className="muted">Ingresa con tu cuenta de trabajo para continuar.</p>
           <form onSubmit={submit} className="login-form">
             <label htmlFor="username">Usuario</label>
-            <input id="username" autoComplete="username" value={username} onChange={(event) => setUsername(event.target.value)} placeholder="Ej. operario1" required />
+            <input id="username" autoComplete="username" value={username} onChange={(event) => setUsername(event.target.value)} placeholder="Ingresa tu usuario" required />
             <label htmlFor="password">Contraseña</label>
-            <input id="password" type="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} placeholder="Ingresa tu contraseña" required />
+            <div className="password-field">
+              <input id="password" type={passwordVisible ? 'text' : 'password'} autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} placeholder="Ingresa tu contraseña" required />
+              <button
+                type="button"
+                className="password-toggle"
+                aria-label={passwordVisible ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+                aria-controls="password"
+                onClick={() => setPasswordVisible((visible) => !visible)}
+              >
+                {passwordVisible ? 'Ocultar' : 'Mostrar'}
+              </button>
+            </div>
             {error && <div className={`alert ${locked ? 'alert-danger' : 'alert-warning'}`} role="alert">{error}</div>}
             <button type="submit" className="button button-primary button-wide" disabled={submitting || locked}>
               {submitting ? 'Validando acceso…' : locked ? 'Acceso bloqueado temporalmente' : 'Ingresar al sistema'} <span aria-hidden="true">→</span>
             </button>
           </form>
 
-          <div className="demo-section">
-            <div className="demo-heading"><span>Accesos rápidos de prueba</span><span className="demo-password">Clave: 123456</span></div>
-            <div className="demo-grid">
-              {demoAccounts.map((account) => (
-                <button key={account.username} type="button" className="demo-account" onClick={() => { setUsername(account.username); setPassword('123456'); setError(''); setLocked(false); setAttempts(0); }}>
-                  <span className="demo-avatar">{account.marker}</span>
-                  <span><strong>{account.username}</strong><small>{account.role}</small></span>
-                  <span className="demo-arrow">↗</span>
-                </button>
-              ))}
-            </div>
-          </div>
           <p className="login-footnote">Acceso protegido · Sesión autenticada con JWT</p>
         </div>
       </section>

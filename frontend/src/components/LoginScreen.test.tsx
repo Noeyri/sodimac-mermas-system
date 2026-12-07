@@ -15,14 +15,25 @@ const loginResponse: LoginResponse = {
 };
 
 describe('LoginScreen', () => {
-  it('fills a local test account with the provided credentials', async () => {
+  it('hides test accounts and lets users reveal their password without changing sign-in', async () => {
     const user = userEvent.setup();
-    render(<LoginScreen onLogin={vi.fn().mockResolvedValue(loginResponse)} />);
+    const onLogin = vi.fn().mockResolvedValue(loginResponse);
+    render(<LoginScreen onLogin={onLogin} />);
 
-    await user.click(screen.getByRole('button', { name: /operario1/i }));
+    expect(screen.queryByText(/accesos rápidos de prueba/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/clave: 123456/i)).not.toBeInTheDocument();
 
-    expect(screen.getByLabelText('Usuario')).toHaveValue('operario1');
-    expect(screen.getByLabelText('Contraseña')).toHaveValue('123456');
+    const password = screen.getByLabelText('Contraseña');
+    await user.type(screen.getByLabelText('Usuario'), 'miusuario');
+    await user.type(password, 'mi clave');
+    await user.click(screen.getByRole('button', { name: 'Mostrar contraseña' }));
+    expect(password).toHaveAttribute('type', 'text');
+    expect(password).toHaveValue('mi clave');
+    await user.click(screen.getByRole('button', { name: 'Ocultar contraseña' }));
+    expect(password).toHaveAttribute('type', 'password');
+
+    await user.click(screen.getByRole('button', { name: /ingresar al sistema/i }));
+    await waitFor(() => expect(onLogin).toHaveBeenCalledWith({ username: 'miusuario', password: 'mi clave' }));
   });
 
   it('temporarily disables sign-in after three failed attempts', async () => {
