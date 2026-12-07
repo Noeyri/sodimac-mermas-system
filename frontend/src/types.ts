@@ -5,6 +5,15 @@ export interface LoginRequest {
   password: string;
 }
 
+export interface RejectLossReportRequest {
+  motivo: string;
+}
+
+export interface ConfirmReplenishmentOrderRequest {
+  cantidad?: number | null;
+  observacion?: string | null;
+}
+
 export interface LoginResponse {
   token: string;
   tipo: string;

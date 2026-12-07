@@ -1,6 +1,11 @@
 import { ChangeEvent, FormEvent, useEffect, useState } from 'react';
 import { api } from '../services/api';
-import type { KardexMovement, ReplenishmentAlert, ReplenishmentOrder } from '../types';
+import type {
+  ConfirmReplenishmentOrderRequest,
+  KardexMovement,
+  ReplenishmentAlert,
+  ReplenishmentOrder,
+} from '../types';
 import { Button, EmptyState, ErrorBanner, Panel, SectionHeading, StatusPill, formatDate } from '../components/shared';
 
 type AdminTab = 'kardex' | 'replenishment';
@@ -62,7 +67,9 @@ export function AdminPage() {
     try {
       const result = await api.put<ReplenishmentOrder>(
         `/reposicion/ordenes/${id}/${action}`,
-        action === 'confirmar' ? { cantidad: Number(quantities[id]), observacion: observations[id] || null } : undefined,
+        action === 'confirmar'
+          ? { cantidad: Number(quantities[id]), observacion: observations[id] || null } satisfies ConfirmReplenishmentOrderRequest
+          : undefined,
       );
       setOrders((current) => current.map((order) => order.id === id ? result : order));
       setNotice(action === 'confirmar' ? `Orden #${id} confirmada.` : action === 'enviar' ? `Orden #${id} enviada al proveedor.` : `Orden #${id} descartada.`);

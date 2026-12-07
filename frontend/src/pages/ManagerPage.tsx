@@ -1,6 +1,6 @@
 import { FormEvent, useEffect, useMemo, useState } from 'react';
 import { api, assetUrl } from '../services/api';
-import type { ApprovalResult, LossReport } from '../types';
+import type { ApprovalResult, LossReport, RejectLossReportRequest } from '../types';
 import { Button, EmptyState, ErrorBanner, Panel, SectionHeading, StatusPill, formatDate } from '../components/shared';
 
 export function ManagerPage() {
@@ -68,7 +68,8 @@ export function ManagerPage() {
     setBusy(true);
     setError('');
     try {
-      await api.put<LossReport>(`/mermas/${selected.id}/rechazar`, { motivo: rejectionReason.trim() });
+      const request: RejectLossReportRequest = { motivo: rejectionReason.trim() };
+      await api.put<LossReport>(`/mermas/${selected.id}/rechazar`, request);
       setNotice(`Reporte #${selected.id} rechazado.`);
       setRejecting(false);
       setRejectionReason('');

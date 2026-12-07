@@ -57,7 +57,7 @@ public class ControladorRegistroMerma {
     @PreAuthorize("hasRole('OPERARIO')")
     public ResponseEntity<ReporteMermaResponseDTO> registrar(
             @Valid @ModelAttribute ReporteMermaRequestDTO dto,
-            @RequestPart(value = "foto", required = false) MultipartFile foto,
+            @RequestPart("foto") MultipartFile foto,
             Authentication auth) {
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(servicioMermas.registrarMerma(dto, foto, auth.getName()));

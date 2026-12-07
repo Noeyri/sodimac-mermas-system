@@ -21,6 +21,24 @@ describe('api client', () => {
     expect(new Headers(requestInit.headers).get('Authorization')).toBe('Bearer signed-token');
   });
 
+  it('sends loss evidence as multipart form data without setting a JSON content type', async () => {
+    const body = new FormData();
+    body.append('sku', 'SKU-1001');
+    body.append('foto', new File(['evidence'], 'damage.jpg', { type: 'image/jpeg' }));
+    const fetchMock = vi.spyOn(window, 'fetch').mockResolvedValue(
+      new Response(JSON.stringify({ idReporte: 12, estado: 'Pendiente de validación' }), { status: 201 }),
+    );
+
+    await api.post('/mermas', body);
+
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(url).toBe('http://localhost:8080/api/mermas');
+    expect(init?.method).toBe('POST');
+    expect(init?.body).toBe(body);
+    expect(new Headers(init?.headers).has('Content-Type')).toBe(false);
+    expect((init?.body as FormData).get('foto')).toBeInstanceOf(File);
+  });
+
   it('clears an expired JWT and announces unauthorized responses', async () => {
     setToken('expired-token');
     const onUnauthorized = vi.fn();

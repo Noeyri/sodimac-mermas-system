@@ -12,9 +12,9 @@ Java 21 · Spring Boot 3.4 · Spring Data JPA · Spring Security + JWT · Postgr
 # 1) Crear la base de datos vacía (Flyway crea las tablas y los datos de prueba)
 psql -U postgres -c "CREATE DATABASE sodimac_mermas;"
 
-# 2) (opcional) credenciales distintas a postgres/postgres
-export DB_USER=postgres
-export DB_PASSWORD=postgres
+# 2) (opcional) configura tus credenciales si difieren de postgres/admin
+# export DB_USER=tu_usuario
+# export DB_PASSWORD=tu_clave
 
 # 3) Ejecutar
 mvn spring-boot:run
